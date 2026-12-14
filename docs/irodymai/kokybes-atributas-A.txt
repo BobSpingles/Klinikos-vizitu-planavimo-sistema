@@ -1,0 +1,15 @@
+Kokybės atributo bandymas A – logikos lygmuo (be Docker)
+Komanda: dotnet test --filter QualityAttributeTests --logger "console;verbosity=detailed"
+Sąlygos: 3 klinika (5 gydytojai, 6 kabinetai, 8 procedūrų tipai), 100 užklausų, Random(42),
+fiksuotas „šiandien“ 2026-11-16 08:00. Aplinka: Windows, .NET SDK 8, data 2026-12-14.
+
+  Passed ClinicScheduler.Tests.QualityAttributeTests.InvalidInput_AlwaysReturnsAnErrorMessage_AndSavesNothing [21 ms]
+  Passed ClinicScheduler.Tests.QualityAttributeTests.HundredRequests_ProduceNoOverlaps_ValidBookings_AndValidAlternatives [15 ms]
+  Standard Output Messages:
+ Requests: 100 | confirmed: 64 | conflicts: 36 | invalid: 0
+ Overlapping bookings: 0 | rule violations: 0
+ Conflicts without alternatives: 0 | invalid alternatives: 0
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2

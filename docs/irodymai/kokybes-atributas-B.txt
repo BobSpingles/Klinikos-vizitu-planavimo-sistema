@@ -1,0 +1,21 @@
+Kokybės atributo bandymas B – veikianti sistema (API + PostgreSQL, du API procesai)
+Žingsniai:
+  1. cp .env.example .env            (Windows: copy .env.example .env)
+  2. docker compose up --build
+  3. kitame terminale: dotnet run --project tools/ClinicScheduler.QualityCheck
+Sąlygos: 3 klinika (5 gydytojai, 6 kabinetai, 8 procedūrų tipai); tvarkaraštis išvalomas prieš bandymą;
+100 užklausų pakaitomis į abu API procesus (fiksuotas Random(42)); tada 20 vienu metu siunčiamų
+užklausų tam pačiam gydytojui ir laikui. Aplinka: Windows, Docker Desktop, .NET SDK 8, data 2026-12-14.
+
+Phase 1: 100 requests -> confirmed 66, conflicts 34, unexpected 0
+         stored appointments: 66, overlapping bookings: 0, conflicts without alternatives: 0
+Servers used: http://localhost:8080, http://localhost:8081
+Phase 2: 20 simultaneous requests -> confirmed 1, conflicts 19 (of them stopped by the database constraint: 1)
+
+  [PASS] 0 overlapping bookings
+  [PASS] every confirmed booking is stored exactly once (phase 1)
+  [PASS] no unexpected answers
+  [PASS] every conflict offers alternatives
+  [PASS] exactly 1 of 20 simultaneous requests succeeded
+
+RESULT: success criteria met

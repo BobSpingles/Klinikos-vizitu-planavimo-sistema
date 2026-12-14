@@ -1,0 +1,49 @@
+# One command (after copying .env.example to .env):   docker compose up --build
+#
+#   db   - PostgreSQL 16 (data in the named volume "dbdata")
+#   api  - the REST API on http://localhost:8080  (Swagger UI: /swagger)
+#   api2 - a second, identical API process on http://localhost:8081
+#          (shows that any server process can answer a request: no state is kept in process memory)
+#
+# All configuration comes from environment variables (values from the .env file).
+
+x-api: &api
+  build: .
+  image: clinic-scheduler-api
+  depends_on:
+    db:
+      condition: service_healthy
+  environment:
+    ConnectionStrings__Default: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+    Jwt__Key: "${JWT_KEY}"
+    Jwt__Issuer: "ClinicScheduler"
+    Jwt__Audience: "ClinicScheduler"
+    TZ: "${TIMEZONE:-Europe/Vilnius}"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *api
+    ports:
+      - "8080:8080"
+
+  api2:
+    <<: *api
+    ports:
+      - "8081:8080"
+
+volumes:
+  dbdata:
